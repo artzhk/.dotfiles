@@ -27,6 +27,7 @@
 
 (add-to-list 'default-frame-alist
              '(font . "IosevkaTerm Nerd Font Mono 16"))
+
 ;; defaults if not defined
 (setq-default major-mode 'text-mode
 	      indent-tabs-mode t
@@ -112,6 +113,8 @@
 (load (expand-file-name "frontend.el" my/config-dir) nil t)
 (load (expand-file-name "org.el" my/config-dir) t t)
 (load (expand-file-name "matrix.el" my/config-dir) t t)
+(load (expand-file-name "themes.el" my/config-dir) t t)
+(require 'themes)
 
 ;; Info manufals
 (with-eval-after-load 'info
@@ -174,12 +177,13 @@
 (global-set-key (kbd "C-c C-r") #'eglot-rename)
 (global-set-key (kbd "C-c H") #'eglot-inlay-hints-mode)
 (global-set-key (kbd "C-h .") #'eldoc)
+(global-set-key (kbd "C-x l") #'(lambda () (interactive)
+				  (other-window -1)))
 
 (add-hook 'eglot-managed-mode-hook
           (lambda ()
 	    (eglot-inlay-hints-mode -1)
 	    (eldoc-mode -1)))
-
 
 (define-key flymake-mode-map (kbd "M-n") 'flymake-goto-next-error)
 (define-key flymake-mode-map (kbd "M-p") 'flymake-goto-prev-error)
@@ -187,49 +191,32 @@
 
 ;; External
 (package-initialize)
-;; (defvar dark-themes '())
-;; (defvar light-themes '())
-(use-package gruber-darker-theme :ensure t
-  :custom
-  :defer t)
-(use-package au-themes :ensure t
-  :init
-    ;; random theme
-  (defun my/get-random-theme (POLARITY)
-    (interactive)
-    (let*
-	((themes (au-themes-get-themes POLARITY))
-	 (len (length themes))
-	 (i (% (abs(random)) len)))
-      (nth i themes)))
-  
-  (defun my/toggle-theme ()
-    "Switch between `my/theme-dark' and `my/theme-light'."
-    (interactive)
-    (let
-	((theme (nth 0 custom-enabled-themes))
-	 (polarity (au-themes--theme-polarity
-		    (nth 0 custom-enabled-themes))))
-      (load-theme (my/get-random-theme
-		   (if (eq polarity 'dark) 'light 'dark)))
-      (disable-theme theme)))
 
-  (defun my/shuffle-theme ()
-    "Shuffle current theme polarity, once you get tired from the current shade."
-    (interactive)
-    (let
-	((theme (nth 0 custom-enabled-themes))
-	 (polarity (au-themes--theme-polarity
-		    (nth 0 custom-enabled-themes))))
-      (load-theme (my/get-random-theme polarity))
-      (disable-theme theme)))
-  :config
+(defvar my/light-themes '())
+(defvar my/dark-themes '())
+(use-package gruber-darker-theme :ensure t)
+(use-package ivory-themes :ensure t
+  :vc (:url "https://github.com/khzaw/ivory-themes.git"
+	    :rev :newest))
+(use-package au-themes :ensure t)
+
+(with-eval-after-load 'gruber-darker-theme
+  (setq my/dark-themes
+	(seq-union '(gruber-darker) my/dark-themes)))
+(with-eval-after-load 'ivory-themes
+  (setq my/light-themes
+	(seq-union '(ivory-light) my/light-themes))
+  (setq my/dark-themes
+	(seq-union '(ivory-dark) my/dark-themes)))
+(with-eval-after-load 'au-themes
+  (setq my/light-themes
+	(seq-union (au-themes-get-themes 'light) my/light-themes))
+  (setq my/dark-themes
+	(seq-union (au-themes-get-themes 'dark) my/dark-themes))
   (if (eq 0 (length custom-enabled-themes))
-      (load-theme (my/get-random-theme 'light)))
-  
-  (global-set-key (kbd "C-c T") #'my/toggle-theme)
-  (global-set-key (kbd "C-c t") #'my/shuffle-theme)
-  (global-set-key (kbd "C-c m SPC") #'global-whitespace-mode))
+      (load-theme (my/get-random-theme 'light))))
+
+(global-set-key (kbd "C-c m SPC") #'global-whitespace-mode)
 
 (use-package ansi-color
   :hook (compilation-filter . ansi-color-compilation-filter)
@@ -342,6 +329,7 @@
 
 ;; Example configuration for Consult
 (use-package consult
+  :ensure t
   :bind (("C-x M-:" . consult-complex-command)
          ("C-x b" . consult-buffer)
          ("C-x 4 b" . consult-buffer-other-window)
