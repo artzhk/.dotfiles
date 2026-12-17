@@ -168,6 +168,7 @@
 
 ;; Buffer
 (keymap-global-set "C-x C-b" #'ibuffer)
+(keymap-global-set "M-s f" #'consult-find)
 (global-set-key (kbd "C-c y") #'compile)
 (global-set-key (kbd "C-c b") 'previous-buffer)
 (global-set-key (kbd "C-c f") #'eglot-format-buffer)
@@ -177,16 +178,19 @@
 (global-set-key (kbd "C-c C-r") #'eglot-rename)
 (global-set-key (kbd "C-c H") #'eglot-inlay-hints-mode)
 (global-set-key (kbd "C-h .") #'eldoc)
-(global-set-key (kbd "C-x l") #'(lambda () (interactive)
+(global-set-key (kbd "C-x l") #'(lambda ()
+				  (interactive)
 				  (other-window -1)))
 
-(add-hook 'eglot-managed-mode-hook
+(add-hook
+ 'eglot-managed-mode-hook
           (lambda ()
 	    (eglot-inlay-hints-mode -1)
 	    (eldoc-mode -1)))
 
 (define-key flymake-mode-map (kbd "M-n") 'flymake-goto-next-error)
 (define-key flymake-mode-map (kbd "M-p") 'flymake-goto-prev-error)
+(define-key flymake-mode-map (kbd "M-s d") 'flymake-show-buffer-diagnostics)
 (define-key term-raw-map (kbd "C-y") 'term-paste)
 
 ;; External
@@ -240,9 +244,6 @@
 	fzf/position-bottom t
 	fzf/window-height 15)
   :ensure t)
-
-(global-set-key (kbd "C-c C-.") #'fzf-git)
-(global-set-key (kbd "C-c u") #'fzf)
 
 (use-package tree-sitter :ensure t)
 (use-package tree-sitter-langs
